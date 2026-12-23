@@ -1419,6 +1419,121 @@
   .export-text { width: 100%; min-height: 90px; max-height: 22vh; resize: vertical; border: 1px solid var(--border); border-radius: 12px; background: var(--fill); color: var(--text); padding: 10px 12px; font-size: 11px; line-height: 1.45; font-family: ui-monospace, Menlo, Consolas, monospace; user-select: all; -webkit-user-select: all; }
   .export-download-wrap .save-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
+  /* ---- Hidden web edit: gallery-style multi-select & move (edit mode only) ---- */
+  body.edit-mode .app { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
+  .select-check {
+    position: absolute; right: 7px; top: 7px; z-index: 4;
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    background: rgb(17 24 39 / .34);
+    color: transparent;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 5px rgb(0 0 0 / .35);
+    pointer-events: none;
+    transition: background 120ms ease-out, transform 120ms ease-out, color 120ms ease-out;
+  }
+  .select-check .glyph { stroke-width: 3.2; }
+  .thumb-only-tile .tile-edited-mark { left: 7px; right: auto; top: auto; bottom: 7px; }
+  .archive-card .card-edited-mark { left: 7px; right: auto; top: 7px; }
+  .thumb-only-tile.selected, .archive-card.selected {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px var(--sky), var(--shadow);
+  }
+  .thumb-only-tile.selected .select-check, .archive-card.selected .select-check {
+    background: var(--sky);
+    border-color: #FFFFFF;
+    color: #FFFFFF;
+    transform: scale(1.06);
+  }
+  .thumb-only-tile.selected::after, .archive-card.selected::after {
+    content: ""; position: absolute; inset: 0; z-index: 2;
+    border-radius: inherit; pointer-events: none;
+    background: rgb(212 46 123 / .22);
+  }
+  .archive-card.selected::after { background: rgb(212 46 123 / .13); }
+
+  /* Edit mode: bottom floating move bar */
+  .move-bar {
+    position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: calc(100% - 20px); max-width: 800px; z-index: 40;
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+    padding: 10px 12px 12px;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--sky-border);
+    box-shadow: 0 12px 34px rgb(70 18 45 / .24);
+  }
+  .move-bar[hidden] { display: none !important; }
+  body:not(.edit-mode) .move-bar,
+  body:not(.edit-mode) #moveCatBackdrop,
+  body:not(.edit-mode) #moveConfirmBackdrop,
+  body:not(.edit-mode) #moveToast { display: none !important; }
+  .move-bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .move-bar-count { font-size: 14px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .move-bar-count.active { color: var(--sky-deep); }
+  .move-bar-hint { font-size: 11px; font-weight: 600; color: var(--quiet); white-space: nowrap; flex-shrink: 0; }
+  .move-bar-actions { display: flex; align-items: center; gap: 6px; }
+  .move-bar-btn {
+    flex: 1 1 auto; height: 42px; padding: 0 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--fill); color: var(--sky-deep);
+    font-size: 12.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .move-bar-btn.active { background: var(--sky-soft); border-color: var(--sky); color: var(--sky-deep); }
+  .move-bar-btn:active, .move-bar-primary:active { transform: scale(0.96); }
+  .move-bar-btn:disabled { opacity: .45; cursor: default; }
+  .move-bar-primary {
+    flex: 0 0 auto; min-width: 86px; height: 42px; padding: 0 18px; border: none;
+    border-radius: 999px; background: var(--sky); color: #FFFFFF;
+    font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 4px 12px rgb(212 46 123 / .32);
+  }
+  .move-bar-primary:disabled { opacity: .36; cursor: default; box-shadow: none; }
+
+  /* Move: category picker sheet */
+  .move-cat-sub { font-size: 12.5px; font-weight: 600; color: var(--quiet); margin: -6px 0 12px; line-height: 1.45; }
+  .move-cat-sub b { color: var(--text); }
+  .move-cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; max-height: 56vh; overflow-y: auto; padding: 2px; }
+  @media (max-width: 340px) { .move-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .move-cat-tile {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+    min-height: 58px; padding: 8px 9px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--fill); color: var(--text);
+    text-align: left; cursor: pointer;
+    transition: transform 120ms ease-out, border-color 120ms ease-out, background 120ms ease-out;
+  }
+  .move-cat-tile:active { transform: scale(0.96); }
+  .move-cat-tile.current { border-color: var(--sky-border); background: var(--sky-soft); }
+  .move-cat-tile-label { font-size: 12.5px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
+  .move-cat-tile-count { font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .move-cat-now { display: inline-block; margin-left: 2px; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--sky); color: #FFFFFF; vertical-align: 1px; }
+
+  /* Move: confirm sheet */
+  .move-confirm-sheet { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .move-confirm-badge { width: 46px; height: 46px; border-radius: 50%; background: var(--sky-soft); color: var(--sky-deep); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .move-confirm-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; color: var(--text); word-break: keep-all; }
+  .move-confirm-title b { color: var(--sky-deep); }
+  .move-confirm-sub { margin: 0 0 18px; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--quiet); }
+  .move-confirm-sub b { color: var(--text); }
+  .move-confirm-actions { display: flex; align-items: center; gap: 8px; }
+  .move-confirm-actions .ghost-btn { flex: 1; }
+  .move-confirm-actions .save-btn { flex: 1.35; width: auto; margin-top: 0; }
+
+  /* Move: toast */
+  .move-toast {
+    position: fixed; left: 50%; bottom: calc(132px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px); z-index: 70;
+    max-width: calc(100% - 28px);
+    padding: 11px 16px; border-radius: 999px;
+    background: var(--text); color: var(--card);
+    font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center;
+    box-shadow: 0 10px 26px rgb(0 0 0 / .26);
+    opacity: 0; pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  .move-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   .hidden { display: none !important; }
 
   /* Site footer + visitor badge */
@@ -1463,6 +1578,7 @@
     <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
     <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
     <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6"/></symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   </defs>
 </svg>
 <div id="staticLinks" hidden aria-hidden="true">
@@ -1891,6 +2007,51 @@
   </div>
 </div>
 
+<!-- Hidden web edit: gallery multi-select move bar (edit mode only) -->
+<div class="move-bar" id="moveBar" hidden>
+  <div class="move-bar-top">
+    <span class="move-bar-count" id="moveBarCount">이동할 항목을 선택하세요</span>
+    <span class="move-bar-hint" id="moveBarHint">카드를 탭해 선택</span>
+  </div>
+  <div class="move-bar-actions">
+    <button class="move-bar-btn" id="moveSelectAllBtn" type="button" aria-pressed="false">현재 화면 전체</button>
+    <button class="move-bar-btn" id="moveClearBtn" type="button">해제</button>
+    <button class="move-bar-primary" id="moveStartBtn" type="button" disabled>이동</button>
+  </div>
+</div>
+
+<!-- Hidden web edit: move destination sheet -->
+<div class="sheet-backdrop" id="moveCatBackdrop" aria-hidden="true">
+  <div class="sheet move-cat-sheet" role="dialog" aria-modal="true" aria-labelledby="moveCatTitle">
+    <div class="sheet-head">
+      <h2 id="moveCatTitle">어디로 이동할까요?</h2>
+      <button class="close-btn" id="closeMoveCatBtn" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="move-cat-sub" id="moveCatSub"></div>
+    <div class="move-cat-grid" id="moveCatGrid"></div>
+  </div>
+</div>
+
+<!-- Hidden web edit: move confirmation sheet -->
+<div class="sheet-backdrop" id="moveConfirmBackdrop" aria-hidden="true">
+  <div class="sheet move-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="moveConfirmTitle">
+    <div class="move-confirm-badge" aria-hidden="true">
+      <svg class="glyph" width="22" height="22" aria-hidden="true"><use href="#glyph-check"></use></svg>
+    </div>
+    <h2 class="move-confirm-title" id="moveConfirmTitle"></h2>
+    <p class="move-confirm-sub" id="moveConfirmSub"></p>
+    <div class="move-confirm-actions">
+      <button class="ghost-btn" id="moveCancelBtn" type="button">취소</button>
+      <button class="save-btn" id="moveConfirmBtn" type="button">이동하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden web edit: move toast -->
+<div class="move-toast" id="moveToast" role="status" aria-live="polite"></div>
+
 <script>
 (function() {
   const CAT_LABELS = {
@@ -2070,7 +2231,23 @@
     exportSummary: document.getElementById('exportSummary'),
     exportList: document.getElementById('exportList'),
     exportDownloadWrap: document.getElementById('exportDownloadWrap'),
-    exportText: document.getElementById('exportText')
+    exportText: document.getElementById('exportText'),
+    moveBar: document.getElementById('moveBar'),
+    moveBarCount: document.getElementById('moveBarCount'),
+    moveBarHint: document.getElementById('moveBarHint'),
+    moveSelectAllBtn: document.getElementById('moveSelectAllBtn'),
+    moveClearBtn: document.getElementById('moveClearBtn'),
+    moveStartBtn: document.getElementById('moveStartBtn'),
+    moveCatBackdrop: document.getElementById('moveCatBackdrop'),
+    closeMoveCatBtn: document.getElementById('closeMoveCatBtn'),
+    moveCatSub: document.getElementById('moveCatSub'),
+    moveCatGrid: document.getElementById('moveCatGrid'),
+    moveConfirmBackdrop: document.getElementById('moveConfirmBackdrop'),
+    moveConfirmTitle: document.getElementById('moveConfirmTitle'),
+    moveConfirmSub: document.getElementById('moveConfirmSub'),
+    moveCancelBtn: document.getElementById('moveCancelBtn'),
+    moveConfirmBtn: document.getElementById('moveConfirmBtn'),
+    moveToast: document.getElementById('moveToast')
   };
 
   // ---- Hidden web edit helpers ----
@@ -2250,8 +2427,9 @@
     const playHtml = item.isVideo
       ? `<span class="card-play" aria-hidden="true"><svg class="glyph" width="12" height="12" aria-hidden="true"><use href="#glyph-play"></use></svg></span>`
       : '';
+    const selCls = (editMode && editAllowed && selectedIds.has(item.id)) ? ' selected' : '';
     return `
-      <div class="archive-card" data-link-id="${id}">
+      <div class="archive-card${selCls}" data-link-id="${id}">
         <div class="card-thumb-wrap">
           ${thumbHtml}
           ${playHtml}
@@ -2264,7 +2442,7 @@
           <div class="card-title">${escapeAttr(item.title || '@kookoo__25')}</div>
         </div>
         <button class="card-addr addr-btn" type="button" data-addr="${id}" aria-label="게시물 주소·원문 보기">주소</button>
-        ${editMode && editAllowed ? `<span class="card-edited-mark${item.edited ? '' : ' hidden'}">수정됨</span><button class="card-edit-btn" type="button" data-edit-cat="${id}" aria-label="분류 수정">수정</button>` : ''}
+        ${editMode && editAllowed ? `<span class="card-edited-mark${item.edited ? '' : ' hidden'}">수정됨</span><span class="select-check${selCls ? ' on' : ''}" aria-hidden="true"><svg class="glyph" width="15" height="15" aria-hidden="true"><use href="#glyph-check"></use></svg></span><button class="card-edit-btn" type="button" data-edit-cat="${id}" aria-label="분류 수정">수정</button>` : ''}
       </div>
     `;
   }
@@ -2276,11 +2454,12 @@
       ? `<span class="tile-play-pill" aria-hidden="true"><svg class="glyph" width="12" height="12" aria-hidden="true"><use href="#glyph-play"></use></svg></span>`
       : '';
     const cat = CAT_LABELS[item.cat] || CAT_LABELS.photo;
+    const selOn = !!(editMode && editAllowed && selectedIds.has(item.id));
     const editHtml = (editMode && editAllowed)
-      ? `<span class="tile-edit-badge">${cat.label}</span><span class="tile-edited-mark${item.edited ? '' : ' hidden'}">수정됨</span><button class="tile-edit-btn" type="button" data-edit-cat="${id}" aria-label="분류 수정">수정</button>`
+      ? `<span class="tile-edit-badge">${cat.label}</span><span class="tile-edited-mark${item.edited ? '' : ' hidden'}">수정됨</span><span class="select-check${selOn ? ' on' : ''}" aria-hidden="true"><svg class="glyph" width="15" height="15" aria-hidden="true"><use href="#glyph-check"></use></svg></span><button class="tile-edit-btn" type="button" data-edit-cat="${id}" aria-label="분류 수정">수정</button>`
       : '';
     return `
-      <div class="thumb-only-tile" data-link-id="${id}">
+      <div class="thumb-only-tile${selOn ? ' selected' : ''}" data-link-id="${id}">
         ${thumbHtml}
         ${playHtml}
         ${editHtml}
@@ -2331,6 +2510,7 @@
     else if (key === 'activity') actLimit = nextShown;
     else searchLimit = nextShown;
     moreEl.innerHTML = moreButtonHtml(key, list.length, nextShown);
+    if (editAllowed && editMode) updateMoveBar();
   }
 
   function renderHome(all) {
@@ -2726,6 +2906,7 @@
     const id = card ? card.getAttribute('data-link-id') : hit.getAttribute('data-tweet');
     if (!id) return;
     setTimeout(function() {
+      if (editAllowed && editMode) return;
       if (!pageNavigating && tweetSheetId !== id) openTweetSheet(id);
     }, 450);
   });
@@ -2942,6 +3123,8 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (els.moveConfirmBackdrop && els.moveConfirmBackdrop.classList.contains('open')) closeMoveConfirm(false);
+      if (els.moveCatBackdrop && els.moveCatBackdrop.classList.contains('open')) closeMoveCatSheet();
       if (els.catEditBackdrop && els.catEditBackdrop.classList.contains('open')) closeCatEdit();
       if (els.exportBackdrop && els.exportBackdrop.classList.contains('open')) closeExportSheet();
       if (els.tweetBackdrop.classList.contains('open')) closeTweetSheet();
@@ -3013,9 +3196,211 @@
   // ---- Hidden web edit mode ----
   let catEditId = null;
   let exportUrl = null;
+  const selectedIds = new Set();
+  let pendingMoveCat = null;
+  let moveToastTimer = null;
+
+  // ---- Gallery-style multi-select & move (edit mode only) ----
+  function catLabelOf(key) {
+    const info = CAT_LABELS[key];
+    return info ? info.label : String(key || '');
+  }
+  // Korean particle 로/으로 after a category name (e.g. 무대·음방으로, 예능·라디오로)
+  function roParticle(label) {
+    const s = String(label || '');
+    if (!s) return '로';
+    const code = s.charCodeAt(s.length - 1);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28 === 0) ? '로' : '으로';
+    return '로';
+  }
+  function currentViewCategory() {
+    if (searchQuery.trim()) return null;
+    if (currentTab !== 'activity') return null;
+    return activeCat !== 'all' ? activeCat : null;
+  }
+  function currentRenderedIds() {
+    const activeView = searchQuery.trim() ? 'search' : currentTab;
+    let containers = [];
+    if (activeView === 'home') containers = [els.homeFeaturedGrid, els.homeRecentGrid];
+    else if (activeView === 'calendar') containers = [els.calDayGrid];
+    else if (activeView === 'activity') containers = [els.activityGrid];
+    else if (activeView === 'twitter') containers = [els.twitterGrid];
+    else if (activeView === 'search') containers = [els.searchGrid];
+    const ids = [];
+    containers.forEach(function(el) {
+      if (!el || !el.querySelectorAll) return;
+      const nodes = el.querySelectorAll('[data-link-id]');
+      for (let i = 0; i < nodes.length; i++) {
+        const id = nodes[i].getAttribute('data-link-id');
+        if (id && ids.indexOf(id) < 0) ids.push(id);
+      }
+    });
+    return ids;
+  }
+  function applySelectionState() {
+    try {
+      const nodes = document.querySelectorAll('[data-link-id]');
+      for (let i = 0; i < nodes.length; i++) {
+        const card = nodes[i];
+        const id = card.getAttribute('data-link-id');
+        const on = selectedIds.has(id);
+        if (card.classList) card.classList.toggle('selected', on);
+        if (card.setAttribute) card.setAttribute('data-selected', on ? '1' : '0');
+        const badge = card.querySelector ? card.querySelector('.select-check') : null;
+        if (badge) {
+          badge.classList.toggle('on', on);
+          badge.setAttribute('aria-checked', on ? 'true' : 'false');
+        }
+      }
+    } catch (_) {}
+  }
+  function updateMoveBar() {
+    const on = !!(editAllowed && editMode);
+    if (els.moveBar) els.moveBar.hidden = !on;
+    if (!els.moveBar) return;
+    const n = selectedIds.size;
+    if (els.moveBarCount) {
+      els.moveBarCount.textContent = n > 0 ? (fmtNum(n) + '개 선택됨') : '이동할 항목을 선택하세요';
+      els.moveBarCount.classList.toggle('active', n > 0);
+    }
+    if (els.moveBarHint) els.moveBarHint.textContent = n > 0 ? '카드를 탭해 추가·해제' : '카드를 탭해 선택';
+    if (els.moveStartBtn) {
+      els.moveStartBtn.disabled = !(on && n > 0);
+      els.moveStartBtn.setAttribute('aria-disabled', (on && n > 0) ? 'false' : 'true');
+    }
+    if (els.moveClearBtn) els.moveClearBtn.disabled = !(on && n > 0);
+    if (els.moveSelectAllBtn) {
+      const ids = on ? currentRenderedIds() : [];
+      const allOn = ids.length > 0 && ids.every(function(id) { return selectedIds.has(id); });
+      els.moveSelectAllBtn.disabled = !on || ids.length === 0;
+      els.moveSelectAllBtn.classList.toggle('active', allOn);
+      els.moveSelectAllBtn.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+    }
+  }
+  function clearSelection() {
+    if (!selectedIds.size) return;
+    selectedIds.clear();
+    applySelectionState();
+    updateMoveBar();
+  }
+  function toggleSelect(id) {
+    if (!id) return;
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    applySelectionState();
+    updateMoveBar();
+  }
+  function toggleSelectAllVisible() {
+    if (!(editAllowed && editMode)) return;
+    const ids = currentRenderedIds();
+    if (!ids.length) return;
+    const allOn = ids.every(function(id) { return selectedIds.has(id); });
+    for (let i = 0; i < ids.length; i++) {
+      if (allOn) selectedIds.delete(ids[i]);
+      else selectedIds.add(ids[i]);
+    }
+    applySelectionState();
+    updateMoveBar();
+  }
+  function selectionSourceSummary() {
+    const ov = readWebOverrides();
+    const groups = {};
+    let total = 0;
+    selectedIds.forEach(function(id) {
+      const base = baseCategoryOf(id);
+      const cur = ov[id] || base;
+      groups[cur] = (groups[cur] || 0) + 1;
+      total++;
+    });
+    const keys = Object.keys(groups);
+    if (keys.length === 1) return catLabelOf(keys[0]) + ' ' + fmtNum(groups[keys[0]]) + '개';
+    return '여러 카테고리 ' + fmtNum(total) + '개';
+  }
+  function renderMoveCatGrid() {
+    const all = getAllItems();
+    const counts = {};
+    all.forEach(function(it) {
+      if (!it || !it.cat) return;
+      counts[it.cat] = (counts[it.cat] || 0) + 1;
+    });
+    const curView = currentViewCategory();
+    els.moveCatGrid.innerHTML = CAT_KEYS.map(function(k) {
+      const label = catLabelOf(k);
+      const isCur = k === curView;
+      return '<button class="move-cat-tile' + (isCur ? ' current' : '') + '" type="button" data-move-cat="' + k + '" data-cat="' + k + '">'
+        + '<span class="move-cat-tile-label">' + escapeAttr(label) + (isCur ? '<span class="move-cat-now">(현재)</span>' : '') + '</span>'
+        + '<span class="move-cat-tile-count">' + escapeAttr(fmtNum(counts[k] || 0)) + '개</span>'
+        + '</button>';
+    }).join('');
+  }
+  function openMoveCatSheet() {
+    if (!(editAllowed && editMode) || selectedIds.size === 0) return;
+    const n = selectedIds.size;
+    els.moveCatSub.innerHTML = '선택한 <b>' + fmtNum(n) + '개</b> 항목 · 출발: <b>' + escapeAttr(selectionSourceSummary()) + '</b>';
+    renderMoveCatGrid();
+    els.moveCatBackdrop.classList.add('open');
+    els.moveCatBackdrop.setAttribute('aria-hidden', 'false');
+  }
+  function closeMoveCatSheet() {
+    if (!els.moveCatBackdrop) return;
+    els.moveCatBackdrop.classList.remove('open');
+    els.moveCatBackdrop.setAttribute('aria-hidden', 'true');
+  }
+  function openMoveConfirm(cat) {
+    if (!cat || !CAT_LABELS[cat] || selectedIds.size === 0) return;
+    pendingMoveCat = cat;
+    const n = selectedIds.size;
+    const label = catLabelOf(cat);
+    const tail = roParticle(label) + ' 이동하시겠습니까?';
+    els.moveConfirmTitle.innerHTML = n === 1
+      ? ('이 항목을 <b>' + escapeAttr(label) + '</b>' + tail)
+      : ('선택한 ' + fmtNum(n) + '개 항목을 <b>' + escapeAttr(label) + '</b>' + tail);
+    els.moveConfirmSub.innerHTML = escapeAttr(selectionSourceSummary()) + ' → <b>' + escapeAttr(label) + '</b>';
+    closeMoveCatSheet();
+    els.moveConfirmBackdrop.classList.add('open');
+    els.moveConfirmBackdrop.setAttribute('aria-hidden', 'false');
+  }
+  function closeMoveConfirm(reopenCat) {
+    if (els.moveConfirmBackdrop) {
+      els.moveConfirmBackdrop.classList.remove('open');
+      els.moveConfirmBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    pendingMoveCat = null;
+    if (reopenCat && editAllowed && editMode && selectedIds.size > 0) openMoveCatSheet();
+  }
+  function showMoveToast(msg) {
+    if (!els.moveToast) return;
+    els.moveToast.textContent = msg;
+    els.moveToast.classList.add('show');
+    if (moveToastTimer) { try { clearTimeout(moveToastTimer); } catch (_) {} }
+    moveToastTimer = setTimeout(function() {
+      if (els.moveToast) els.moveToast.classList.remove('show');
+      moveToastTimer = null;
+    }, 3000);
+  }
+  function applyMove() {
+    if (!pendingMoveCat || selectedIds.size === 0) return;
+    const target = pendingMoveCat;
+    const ids = Array.from(selectedIds);
+    const ov = readWebOverrides();
+    ids.forEach(function(id) {
+      const base = baseCategoryOf(id);
+      if (target === base) {
+        if (ov[id]) setWebOverride(id, null);
+      } else if ((ov[id] || base) !== target) {
+        setWebOverride(id, target);
+      }
+    });
+    selectedIds.clear();
+    pendingMoveCat = null;
+    closeMoveConfirm(false);
+    render();
+    const label = catLabelOf(target);
+    showMoveToast(fmtNum(ids.length) + '개를 ' + label + roParticle(label) + ' 이동했어요');
+  }
 
   function updateWebEditUI() {
-    if (!editAllowed) editMode = false;
+    if (!editAllowed) { editMode = false; selectedIds.clear(); }
     if (els.webEditBar) els.webEditBar.hidden = !editAllowed;
     if (els.webEditToggle) {
       els.webEditToggle.textContent = editMode ? '편집 완료' : '분류 편집';
@@ -3026,6 +3411,7 @@
     if (document.body && document.body.classList) document.body.classList.toggle('edit-mode', !!(editAllowed && editMode));
     const n = editAllowed ? Object.keys(readWebOverrides()).length : 0;
     if (els.webEditCount) els.webEditCount.textContent = '직접 수정 ' + fmtNum(n) + '건';
+    updateMoveBar();
   }
 
   function openCatEdit(id) {
@@ -3117,6 +3503,8 @@
     if (!editAllowed) return;
     editMode = !editMode;
     actLimit = CHUNK;
+    selectedIds.clear();
+    if (!editMode) { closeMoveCatSheet(); closeMoveConfirm(false); }
     updateWebEditUI();
     render();
   });
@@ -3160,6 +3548,37 @@
     e.stopPropagation();
     if (!editAllowed) return;
     openCatEdit(btn.getAttribute('data-edit-cat'));
+  }, true);
+
+  // ---- Gallery multi-select & move: event wiring (edit mode only) ----
+  if (els.moveClearBtn) els.moveClearBtn.addEventListener('click', clearSelection);
+  if (els.moveSelectAllBtn) els.moveSelectAllBtn.addEventListener('click', toggleSelectAllVisible);
+  if (els.moveStartBtn) els.moveStartBtn.addEventListener('click', openMoveCatSheet);
+  if (els.closeMoveCatBtn) els.closeMoveCatBtn.addEventListener('click', closeMoveCatSheet);
+  if (els.moveCatBackdrop) els.moveCatBackdrop.addEventListener('click', function(e) {
+    if (e.target === els.moveCatBackdrop) closeMoveCatSheet();
+  });
+  if (els.moveCatGrid) els.moveCatGrid.addEventListener('click', function(e) {
+    const tile = e.target && e.target.closest ? e.target.closest('.move-cat-tile') : null;
+    if (!tile) return;
+    openMoveConfirm(tile.getAttribute('data-cat'));
+  });
+  if (els.moveCancelBtn) els.moveCancelBtn.addEventListener('click', function() { closeMoveConfirm(true); });
+  if (els.moveConfirmBtn) els.moveConfirmBtn.addEventListener('click', applyMove);
+  if (els.moveConfirmBackdrop) els.moveConfirmBackdrop.addEventListener('click', function(e) {
+    if (e.target === els.moveConfirmBackdrop) closeMoveConfirm(true);
+  });
+  // In edit mode a tap on a card/tile toggles gallery selection instead of opening the tweet.
+  document.addEventListener('click', function(e) {
+    if (!(editAllowed && editMode)) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-edit-cat]') || t.closest('[data-addr]')) return;
+    const card = t.closest('[data-link-id]');
+    if (!card) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleSelect(card.getAttribute('data-link-id'));
   }, true);
 
   render();
