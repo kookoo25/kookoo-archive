@@ -2634,7 +2634,7 @@
     }
     if (els.commFolderCount) els.commFolderCount.textContent = '(합계 ' + fmtNum(total) + ')';
     if (els.commSubAllCount) els.commSubAllCount.textContent = '(소통 어플 ' + fmtNum(total) + ')';
-    if (els.actFilterRow) els.actFilterRow.querySelectorAll('[data-comm-count]').forEach(function(el) {
+    if (els.commSubRow) els.commSubRow.querySelectorAll('[data-comm-count]').forEach(function(el) {
       el.textContent = '(' + fmtNum(counts[el.getAttribute('data-comm-count')] || 0) + ')';
     });
     syncActChips();
