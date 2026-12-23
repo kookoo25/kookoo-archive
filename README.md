@@ -1,13 +1,13 @@
-# 쿠우 아카이브 · @kookoo__25 (FULL 2021~2026)
+# 쿠우 아카이브 · @kookoo__25 (FULL 2017~2026)
 
 쿠우([@kookoo__25](https://x.com/kookoo__25))의 X 게시물을 **날짜별 · 활동별 · 검색**으로 모아둔 정적 웹 아카이브입니다.
 
 - 🌐 공개 사이트: **https://kookoo25.github.io/kookoo-archive/**
-- 게시물: **12,855개** (2020-12-26 ~ 2026-12-23) — 연도별 2020년 9 / 2021년 500 / 2022년 1,940 / 2023년 1,595 / 2024년 3,299 / 2025년 2,633 / 2026년 2,879
-- 활동별: 팬파티·대면 160 · 공항 59 · 자컨·예능 394 · 영상 클립 5,607 · 사진·일상 6,635
-- 구성: `index.html` (단일 페이지 앱) + `thumbs/` (프로필 1장 + 12×11 타일 썸네일 시트 82장) + `og-cover.jpg` (공유용 카드, 1200×630)
-- 데이터: `posts_full.json` (전체 게시물), `stats.json` (통계), `build_ghpages_full.py` (재빌드 스크립트)
-- 썸네일: 2023~2026 기존 시트 68장 그대로 + 2021~2022 신규 시트 14장(타일 1,824개, 160px, q48)
+- 게시물: **13,177개** (2020-08-30 ~ 2026-12-23) — 연도별 2020년 331 / 2021년 500 / 2022년 1,940 / 2023년 1,595 / 2024년 3,299 / 2025년 2,633 / 2026년 2,879
+- 활동별: 팬파티·대면 162 · 공항 59 · 자컨·예능 398 · 영상 클립 5,649 · 사진·일상 6,909
+- 구성: `index.html` (단일 페이지 앱) + `thumbs/` (프로필 1장 + 12×11 타일 썸네일 시트 84장) + `og-cover.jpg` (공유용 카드, 1200×630)
+- 데이터: `posts_full.json` (전체 게시물), `stats.json` (통계), `build_ghpages_full_2017.py` (재빌드 스크립트)
+- 썸네일: 2023~2026 기존 시트 68장 그대로 + 2021~2022 신규 시트 14장 + 2017~2020 신규 시트 2장(`tiles-83.jpg`~, 타일 138개, 160px, q48)
 - 공유용 메타: Open Graph / Twitter Card 메타태그 포함 (`og-cover.jpg`)
 
 ## 방문자 통계
@@ -15,5 +15,5 @@
 - **저장소 관리자용**: GitHub 웹 → Insights → Traffic (`https://github.com/kookoo25/kookoo-archive/graphs/traffic`)
 
 ## 업데이트 방법
-`archive-full-2021-2026/`의 내용(`index.html`, `thumbs/`, `og-cover.jpg`, `README.md`, `robots.txt`, `.nojekyll`)을
+`archive-full-2017-2026/`의 내용(`index.html`, `thumbs/`, `og-cover.jpg`, `README.md`, `robots.txt`, `.nojekyll`)을
 `repos/kookoo-archive/`로 복사한 뒤 commit·push 하면 GitHub Pages에 반영됩니다.
